@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToolBox – Užitečné nástroje</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;
+  background:#f4f6fb;color:#20243a;
+}
+header{
+  background:#20243a;color:white;
+  padding:35px 20px;text-align:center;
+}
+header h1{font-size:38px;margin:0 0 10px}
+header p{color:#cbd1e5;margin:0}
+main{max-width:1050px;margin:30px auto;padding:0 18px}
+.search{
+  width:100%;padding:15px;border:1px solid #ddd;
+  border-radius:12px;font-size:16px;margin-bottom:22px;
+}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:17px;
+}
+.card{
+  background:white;padding:22px;border-radius:16px;
+  box-shadow:0 3px 15px #20243a0d;
+}
+.card h2{font-size:19px;margin:0 0 15px}
+input,textarea,button,select{
+  width:100%;padding:11px;margin:5px 0;
+  border:1px solid #dce0eb;border-radius:9px;font-size:15px;
+}
+button{
+  background:#6558e8;color:white;border:0;
+  cursor:pointer;font-weight:bold;
+}
+button:hover{background:#5043ce}
+.result{
+  margin-top:10px;padding:10px;background:#f0efff;
+  border-radius:8px;overflow-wrap:anywhere;min-height:38px;
+}
+footer{text-align:center;padding:30px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ToolBox</h1>
+  <p>Všechny užitečné nástroje na jednom místě.</p>
+</header>
+
+<main>
+  <input class="search" id="search"
+    placeholder="Hledat nástroj..." oninput="filterTools()">
+
+  <div class="grid" id="tools">
+
+    <section class="card">
+      <h2>🧮 Kalkulačka procent</h2>
+      <input id="percentA" type="number" placeholder="Číslo">
+      <input id="percentB" type="number" placeholder="Kolik procent?">
+      <button onclick="percent()">Vypočítat</button>
+      <div class="result" id="percentResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>🎲 Náhodná čísla</h2>
+      <input id="min" type="number" value="1" placeholder="Minimum">
+      <input id="max" type="number" value="100" placeholder="Maximum">
+      <button onclick="randomNumber()">Vygenerovat</button>
+      <div class="result" id="randomResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>🔐 Generátor hesel</h2>
+      <input id="length" type="number" value="16" min="8" max="64">
+      <button onclick="password()">Vytvořit heslo</button>
+      <div class="result" id="passwordResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>📝 Počítadlo slov</h2>
+      <textarea id="words" rows="4"
+        placeholder="Napiš nebo vlož text..."
+        oninput="countWords()"></textarea>
+      <div class="result" id="wordResult">0 slov</div>
+    </section>
+
+    <section class="card">
+      <h2>📏 Převodník jednotek</h2>
+      <input id="meters" type="number" placeholder="Počet metrů">
+      <button onclick="convert()">Převést na kilometry</button>
+      <div class="result" id="convertResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>💡 Generátor nápadů</h2>
+      <button onclick="idea()">Vymyslet nápad</button>
+      <div class="result" id="ideaResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>🎂 Kalkulačka věku</h2>
+      <input id="birth" type="date">
+      <button onclick="age()">Vypočítat věk</button>
+      <div class="result" id="ageResult"></div>
+    </section>
+
+    <section class="card">
+      <h2>⏱️ Stopky</h2>
+      <div class="result" id="timer">00:00</div>
+      <button onclick="startTimer()">Start</button>
+      <button onclick="stopTimer()">Stop</button>
+      <button onclick="resetTimer()">Vynulovat</button>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  © 2026 ToolBox | Užitečné nástroje zdarma
+</footer>
+
+<script>
+function percent(){
+  let a=Number(document.getElementById("percentA").value);
+  let b=Number(document.getElementById("percentB").value);
+  if(!document.getElementById("percentA").value ||
+     !document.getElementById("percentB").value){
+    return show("percentResult","Vyplň obě hodnoty.");
+  }
+  show("percentResult", (a*b/100).toLocaleString("cs-CZ"));
+}
+
+function randomNumber(){
+  let min=Number(document.getElementById("min").value);
+  let max=Number(document.getElementById("max").value);
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min>max)
+    return show("randomResult","Zadej platné celé meze.");
+  show("randomResult",Math.floor(Math.random()*(max-min+1))+min);
+}
+
+function password(){
+  let n=Number(document.getElementById("length").value);
+  if(!Number.isInteger(n)||n<8||n>64)
+    return show("passwordResult","Zadej délku 8 až 64.");
+  let chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+  let values=new Uint32Array(n);
+  crypto.getRandomValues(values);
+  let result=Array.from(values,v=>chars[v%chars.length]).join("");
+  show("passwordResult",result);
+}
+
+function countWords(){
+  let text=document.getElementById("words").value.trim();
+  let count=text ? text.split(/\s+/).length : 0;
+  show("wordResult",count+" slov | "+text.length+" znaků");
+}
+
+function convert(){
+  let value=document.getElementById("meters").value;
+  if(value==="") return show("convertResult","Zadej počet metrů.");
+  show("convertResult",(Number(value)/1000)+" km");
+}
+
+const ideas=[
+  "Vytvoř si seznam cílů na tento týden.",
+  "Nauč se nové anglické slovíčko.",
+  "Vymysli vlastní mobilní aplikaci.",
+  "Zkus napsat krátký příběh.",
+  "Vytvoř si vlastní kvíz.",
+  "Nauč se něco nového o vesmíru.",
+  "Vymysli vlastní podnikatelský projekt."
+];
+
+function idea(){
+  show("ideaResult",ideas[Math.floor(Math.random()*ideas.length)]);
+}
+
+function age(){
+  let value=document.getElementById("birth").value;
+  if(!value) return show("ageResult","Vyber datum narození.");
+  let birth=new Date(value+"T12:00:00");
+  let today=new Date();
+  let years=today.getFullYear()-birth.getFullYear();
+  let birthday=new Date(today.getFullYear(),birth.getMonth(),birth.getDate());
+  if(birthday>today) years--;
+  if(birth>today) return show("ageResult","Datum je v budoucnosti.");
+  show("ageResult","Tvůj věk: "+years+" let");
+}
+
+let seconds=0;
+let interval=null;
+
+function updateTimer(){
+  let m=String(Math.floor(seconds/60)).padStart(2,"0");
+  let s=String(seconds%60).padStart(2,"0");
+  show("timer",m+":"+s);
+}
+function startTimer(){
+  if(interval!==null)return;
+  interval=setInterval(()=>{seconds++;updateTimer()},1000);
+}
+function stopTimer(){
+  clearInterval(interval);
+  interval=null;
+}
+function resetTimer(){
+  stopTimer();
+  seconds=0;
+  updateTimer();
+}
+
+function show(id,text){
+  document.getElementById(id).textContent=text;
+}
+
+function filterTools(){
+  let query=document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll(".card").forEach(card=>{
+    card.style.display=card.textContent.toLowerCase().includes(query)
+      ? "" : "none";
+  });
+}
+</script>
+
+</body>
+</html>
